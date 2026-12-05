@@ -1,0 +1,15 @@
+{
+  "name": "Revolver",
+  "manufacturer": "GreasyCratez",
+  "version": "0.6.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Rvlv",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/revolver-arm32.so",
+  "file64": "VST/revolver-arm64.so",
+  "description": "Four-voice analog/digital hybrid in the style of the Poly Evolver: per voice two analog oscillators (left/right) with sync, two Prophet VS style wavetable oscillators with FM, ring mod and wave sequencing, stereo 2/4-pole lowpass, VCA, highpass, tuned feedback with grunge, distortion, three-tap delay, output hack, three envelopes, four LFOs, eight modulators and the 4 x 16 step sequencer. Imports the 95 Prophet VS waves from your own VS firmware EPROMs and Evolver program dumps (.syx).",
+  "license": "MIT"
+}

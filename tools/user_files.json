@@ -1,0 +1,36 @@
+[
+  {
+    "path": "ROM",
+    "label": "VS firmware EPROM images and .syx program dumps (optional)",
+    "description": "Your own files. Revolver plays its own waves without them; your VS firmware EPROM images give the 95 VS waves, your .syx program dumps of the original instrument give programs and user waves.",
+    "hint": "After copying, open PROGRAM > ROM on the MPC, turn File to the file and press Import. Imported waves and programs are kept in ROMs/Revolver on the same drive.",
+    "rules": [
+      {
+        "label": "VS firmware or .syx dumps (.zip)",
+        "ext": [".zip"],
+        "header_hex": "504b0304",
+        "unverified": true,
+        "note": "Revolver looks inside when you import: the two 32 KB VS firmware EPROMs, or .syx program dumps."
+      },
+      {
+        "label": "VS firmware EPROM half (32 KB)",
+        "ext": [".bin", ".rom"],
+        "size": 32768,
+        "unverified": true,
+        "note": "Copy both halves (MSB and LSB) side by side."
+      },
+      {
+        "label": "VS firmware image (64 KB, interleaved)",
+        "ext": [".bin", ".rom"],
+        "size": 65536,
+        "unverified": true,
+        "note": "Revolver finds the wave table when you import."
+      },
+      {
+        "label": "Program dump of the original instrument (.syx)",
+        "ext": [".syx"],
+        "header_hex": "f001"
+      }
+    ]
+  }
+]

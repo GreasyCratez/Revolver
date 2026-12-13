@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "revolver",
+  "kind": "instrument",
+  "style": "polysynth",
+  "family": "Synth",
+  "tags": ["hybrid", "analog", "wavetable", "step-sequencer", "sysex-import", "user-roms"],
+  "clap": ["instrument", "synthesizer", "stereo"],
+  "vst3": "Instrument|Synth"
+}

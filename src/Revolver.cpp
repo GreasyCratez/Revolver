@@ -14,6 +14,7 @@
 // it changed.
 
 #include "mpc_plugin.h"
+#include "mpc_cc_map.h"
 #include "rv_params.h"
 // Windows desktop test builds only (host_sim on Windows): zig 0.17.1 / clang 22's x86-64 instruction selection crashes
 // on rv::Voice::render at -O2 for x86_64-windows-gnu, so the engine is compiled unoptimised there. Never applies to
@@ -53,6 +54,7 @@ class Revolver : public mpc::Plugin
 public:
     Revolver() : mpc::Plugin(makeInfo())
     {
+        ccMap_.setCcEnabled(false);
         for (int i = 0; i < kNumParams; ++i)
         {
             const ParamDef& d = kParams[i];
@@ -113,6 +115,7 @@ public:
 
     void process(mpc::ProcessContext& ctx) override
     {
+        ccMap_.flush(*this);
         int pv[kNumParams];
         for (int i = 0; i < kNumParams; ++i) pv[i] = getInt(i);
         synth_.hostBpmValid = ctx.transport.tempoValid;
@@ -337,8 +340,16 @@ private:
         return buf;
     }
 
+    mpc::CcMap ccMap_;   // hardware controller map, NRPN only: the CC half would clash with this plugin's own CC chart (SDK docs/roto-control.md)
+
     void handleMidi(const int* pv, const mpc::MidiEvent& e)
     {
+        if (ccMap_.handle(*this, e))   // a mapped controller knob: the worker tick tells the host
+        {
+            const int i = ccMap_.lastParam();
+            if (i >= 0 && i < kNumParams) ccDirty_[i].store(true);
+            return;
+        }
         if (e.isNoteOn()) synth_.noteOn(pv, e.note(), e.velocity());
         else if (e.isNoteOff()) synth_.noteOff(pv, e.note());
         else if (e.isPitchBend()) synth_.ctl.bend = (float)e.pitchBend() / 8192.0f;

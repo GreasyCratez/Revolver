@@ -116,6 +116,9 @@ Skin fonts: Barlow Semi Condensed, Montserrat and Sedgwick Ave, all SIL Open Fon
 
 ## Changes
 
+- **0.6.1** (tested on the MPC Key 61): A hardware MIDI controller can set any parameter with NRPN messages: NRPN
+  number N sets parameter N, at 14-bit resolution, with no MIDI Learn on the MPC. The screen and the Q-Links follow.
+  Revolver's own MIDI CC chart is unchanged. Nothing else changes: sound, programs and projects are as in 0.6.0.
 - **0.6.0** (tested on the MPC Key 61): Walnut end cheeks on every page. The panel keys light blue. New page
   FX > BENT with eight new parameters at the end of the list: Data Bus, DSP Clk, Touch, X-Talk, Seq Slip, Dly RAM,
   ROM and Bend. With Bend off, the sound is the same as 0.5.1. Six new programs in the Bent category (B101-B106).

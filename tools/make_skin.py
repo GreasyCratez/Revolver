@@ -45,7 +45,6 @@ import bent_spec  # noqa: E402   (what is on Revolver's board)
 FONT_SEMI = os.path.join(HERE, "fonts", "BarlowSemiCondensed-SemiBold.ttf")
 FONT_MED = os.path.join(HERE, "fonts", "BarlowSemiCondensed-Medium.ttf")
 FONT_PANEL = os.path.join(HERE, "fonts", "Montserrat-VF.ttf")      # the panel lettering (bold, rounded by a stroke)
-FONT_MARK = os.path.join(HERE, "fonts", "SedgwickAve-Regular.ttf")  # the maker's marker signature (OFL)
 FONT_NAME = "Titillium Web"
 P = spec.IDX
 W, HT, SS = 1280, 628, 4
@@ -894,18 +893,46 @@ def draw_logo(im, x, y):
     d = ImageDraw.Draw(im, "RGBA")
     d.line([(x + 2, y + m.size[1] // 2 + 4), (x + m.size[0], y + m.size[1] // 2 + 4)], fill=rgba(ARROW, 220), width=2)
     label(im, (x + m.size[0] + 24, y + 1), "Analog / Digital Synth", 13, DIM, "lm")
-    marker(im, (x + m.size[0] + 256, y + 2), "GreasyCratez", 19, (240, 58, 62), angle=4)
+    gc_mark(im, (x + m.size[0] + 306, y + 1), 14, (240, 58, 62))
 
 
-def marker(im, xy, s, size, fill, angle=0.0):
-    """The maker's signature in thin marker (Sedgwick Ave), as on every GreasyCratez panel; centred on xy."""
-    f = font(FONT_MARK, size * 2)
-    l, t, r, b = f.getbbox(s)
-    lyr = Image.new("RGBA", (r - l + 12, b - t + 12), (0, 0, 0, 0))
-    ImageDraw.Draw(lyr).text((6 - l, 6 - t), s, font=f, fill=rgba(fill))
-    lyr = lyr.rotate(angle, resample=Image.BICUBIC, expand=True)
-    lyr = lyr.resize((max(1, lyr.width // 2), max(1, lyr.height // 2)), Image.LANCZOS)
-    im.alpha_composite(lyr, (int(xy[0] - lyr.width / 2), int(xy[1] - lyr.height / 2)))
+_GREASY = None
+
+
+def greasy_alpha(w=None, h=None):
+    """The Greasy.wtf logo (dripping Greasy script and the .wtf crate) as an L mask, w pixels wide or h tall. It comes
+    from greasy_wtf.png beside this file, so the panel shows through the crate's lattice."""
+    global _GREASY
+    if _GREASY is None:
+        _GREASY = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "greasy_wtf.png")).convert("L")
+    if h is None:
+        h = w * _GREASY.height / _GREASY.width
+    h = max(1, int(round(h)))
+    w = max(1, int(round(_GREASY.width * h / _GREASY.height)))
+    return _GREASY.resize((w, h), Image.LANCZOS)
+
+
+def greasy_mark(im, x, y, h, col, a=255, anchor="lt"):
+    """Our mark, the Greasy.wtf logo, h pixels tall in one ink col, laid on im (RGB or RGBA). anchor is two letters,
+    l/m/r then t/m/b, for the point x, y. Returns the box it took (x0, y0, w, h)."""
+    m = greasy_alpha(h=h)
+    w, h = m.size
+    if a < 255:
+        m = m.point(lambda v: v * a // 255)
+    x0 = int(round(x - {"l": 0, "m": w / 2, "r": w}[anchor[0]]))
+    y0 = int(round(y - {"t": 0, "m": h / 2, "b": h}[anchor[1]]))
+    if im.mode == "RGBA":
+        lay = Image.new("RGBA", (w, h), tuple(col[:3]) + (0,))
+        lay.putalpha(m)
+        im.alpha_composite(lay, (x0, y0))
+    else:
+        im.paste(tuple(col[:3]), (x0, y0, x0 + w, y0 + h), m)
+    return x0, y0, w, h
+
+
+def gc_mark(im, xy, size, fill):
+    """Our mark, centred on xy: the Greasy.wtf logo, about 2.2 x size tall, in fill."""
+    greasy_mark(im, xy[0], xy[1], size * 2.2, fill, anchor="mm")
 
 
 # ------------------------------------------------------------------------------------------------------------------

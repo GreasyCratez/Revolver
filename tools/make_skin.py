@@ -45,7 +45,6 @@ import bent_spec  # noqa: E402   (what is on Revolver's board)
 FONT_SEMI = os.path.join(HERE, "fonts", "BarlowSemiCondensed-SemiBold.ttf")
 FONT_MED = os.path.join(HERE, "fonts", "BarlowSemiCondensed-Medium.ttf")
 FONT_PANEL = os.path.join(HERE, "fonts", "Montserrat-VF.ttf")      # the panel lettering (bold, rounded by a stroke)
-FONT_MARK = os.path.join(HERE, "fonts", "SedgwickAve-Regular.ttf")  # the maker's marker signature (OFL)
 FONT_NAME = "Titillium Web"
 P = spec.IDX
 W, HT, SS = 1280, 628, 4
@@ -894,18 +893,51 @@ def draw_logo(im, x, y):
     d = ImageDraw.Draw(im, "RGBA")
     d.line([(x + 2, y + m.size[1] // 2 + 4), (x + m.size[0], y + m.size[1] // 2 + 4)], fill=rgba(ARROW, 220), width=2)
     label(im, (x + m.size[0] + 24, y + 1), "Analog / Digital Synth", 13, DIM, "lm")
-    marker(im, (x + m.size[0] + 256, y + 2), "GreasyCratez", 19, (240, 58, 62), angle=4)
+    gc_mark(im, (x + m.size[0] + 306, y + 1), 14, (240, 58, 62))
 
 
-def marker(im, xy, s, size, fill, angle=0.0):
-    """The maker's signature in thin marker (Sedgwick Ave), as on every GreasyCratez panel; centred on xy."""
-    f = font(FONT_MARK, size * 2)
-    l, t, r, b = f.getbbox(s)
-    lyr = Image.new("RGBA", (r - l + 12, b - t + 12), (0, 0, 0, 0))
-    ImageDraw.Draw(lyr).text((6 - l, 6 - t), s, font=f, fill=rgba(fill))
-    lyr = lyr.rotate(angle, resample=Image.BICUBIC, expand=True)
+def crate_mark(im, x, y, s, col, a=255):
+    """Our mark's record crate, filled: two sleeves standing in a slatted crate with a hand hole. Top left at x, y; it
+    is 32 x 30 units of s pixels. Drawn at 4 x into a mask and laid on im (RGB or RGBA) in col."""
+    k = 4
+    u = s * k
+    w, h = int(32 * u) + k, int(30 * u) + k
+    m = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(m)
+    md.rectangle([6 * u, 0, 26 * u, 6 * u], fill=255)                                     # the sleeves
+    md.rectangle([2 * u, 4 * u, 30 * u, 10 * u], fill=255)
+    md.rectangle([0, 9 * u, 32 * u, 30 * u], fill=255)                                     # the crate
+    for j in range(3):
+        md.rectangle([3 * u, (13 + j * 6) * u, 29 * u, (14.5 + j * 6) * u], fill=0)         # slats
+    md.rounded_rectangle([11 * u, 11 * u, 21 * u, 14 * u], radius=u, fill=0)              # hand hole
+    m = m.resize((max(1, w // k), max(1, h // k)), Image.LANCZOS)
+    m = m.point(lambda v: v * a // 255)
+    pos = (int(round(x)), int(round(y)))
+    if im.mode == "RGBA":
+        lay = Image.new("RGBA", m.size, tuple(col[:3]) + (0,))
+        lay.putalpha(m)
+        im.alpha_composite(lay, pos)
+    else:
+        im.paste(tuple(col[:3]), pos + (pos[0] + m.width, pos[1] + m.height), m)
+
+
+def gc_mark(im, xy, size, fill, track=1.6):
+    """Our mark, centred on xy: the record crate and GREASYCRATEZ in panel capitals."""
+    f = panel_font(size * 2, 700)
+    word = "GREASYCRATEZ"
+    widths = [f.getlength(ch) for ch in word]
+    tw = sum(widths) + track * 2 * (len(word) - 1)
+    lyr = Image.new("RGBA", (int(tw) + 8, size * 3), (0, 0, 0, 0))
+    dd, xx = ImageDraw.Draw(lyr), 4
+    for ch, w_ in zip(word, widths):
+        dd.text((xx, size * 1.5), ch, font=f, fill=rgba(fill), anchor="lm")
+        xx += w_ + track * 2
     lyr = lyr.resize((max(1, lyr.width // 2), max(1, lyr.height // 2)), Image.LANCZOS)
-    im.alpha_composite(lyr, (int(xy[0] - lyr.width / 2), int(xy[1] - lyr.height / 2)))
+    cs = size * 0.036
+    gap = size * 0.45
+    x0 = xy[0] - (32 * cs + gap + lyr.width) / 2
+    crate_mark(im, x0, xy[1] - 15 * cs - 1, cs, fill)
+    im.alpha_composite(lyr, (int(x0 + 32 * cs + gap - 2), int(xy[1] - lyr.height / 2)))
 
 
 # ------------------------------------------------------------------------------------------------------------------

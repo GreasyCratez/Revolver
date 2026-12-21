@@ -84,8 +84,10 @@ From [tested.json](tested.json):
 | Version | Device | Firmware | Date |
 |---|---|---|---|
 | 0.6.0 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
+| 0.6.1 | MPC Key 61 | 3.10.1.12 | 2026-12-13 |
+| 0.6.2 | MPC Key 61 | 3.10.1.12 | 2026-12-14 |
 
-No other device was tested. A 64-bit MPC was not tested.
+0.6.3 only adds the Sounds mode tile and Track Edit icon to 0.6.2 and has not been on an MPC itself. No other device was tested. A 64-bit MPC was not tested.
 
 ## Build from source
 
@@ -116,6 +118,7 @@ Skin fonts: Barlow Semi Condensed, Montserrat and Sedgwick Ave, all SIL Open Fon
 
 ## Changes
 
+- **0.6.3** (2026-12-21): Sounds mode tile and Track Edit icon added. Sound, parameters and Q-Links unchanged. 0.6.3 only adds the tile and icon to 0.6.2, which was tested on the MPC Key 61.
 - **0.6.2** (2026-12-14): skin only: the Greasy.wtf mark on the panel and the BENT board. Sound, parameters and programs unchanged.
 - **0.6.1** (tested on the MPC Key 61): A hardware MIDI controller can set any parameter with NRPN messages: NRPN
   number N sets parameter N, at 14-bit resolution, with no MIDI Learn on the MPC. The screen and the Q-Links follow.

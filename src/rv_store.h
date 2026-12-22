@@ -24,9 +24,14 @@
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#else
+#include "win_files.h"
 #endif
 
 namespace rv {
+#if defined(_WIN32)
+using namespace winfs;
+#endif
 
 constexpr int kRecSize = 192, kNameLen = 16, kUserBanks = 4, kProgs = 128;
 
@@ -599,7 +604,6 @@ inline std::string importFile(const std::string& path, Library& L, WaveBank& w, 
 
 inline void listCandidates(const std::string& dir, std::vector<std::string>& out, size_t maxN)
 {
-#if !defined(_WIN32)
     DIR* d = opendir(dir.c_str());
     if (!d) return;
     while (dirent* e = readdir(d))
@@ -614,17 +618,19 @@ inline void listCandidates(const std::string& dir, std::vector<std::string>& out
         if (!dup) out.push_back(full);
     }
     closedir(d);
-#else
-    (void)dir; (void)out; (void)maxN;
-#endif
 }
 
 // The drive a plugin folder sits on: <drive>/VST2 Plugins/<plugin folder>
 inline std::string driveOf(const std::string& pluginFolder)
 {
+#if defined(_WIN32)
+    (void)pluginFolder;
+    return winfs::documents();                                       // Program Files cannot be written
+#else
     std::string drive = pluginFolder;
     for (int up = 0; up < 2; ++up) { size_t k = drive.find_last_of('/'); if (k != std::string::npos && k > 0) drive.resize(k); }
     return drive;
+#endif
 }
 
 inline std::vector<std::string> scanFiles(const std::string& pluginFolder, size_t maxN = 16)
@@ -633,7 +639,9 @@ inline std::vector<std::string> scanFiles(const std::string& pluginFolder, size_
     const std::string drive = driveOf(pluginFolder);
     listCandidates(pluginFolder + "/ROM", out, 64);
     listCandidates(pluginFolder, out, 64);
+#if !defined(_WIN32)                                                 // (Windows: only Documents/ROMs, not all of Documents)
     listCandidates(drive, out, 64);
+#endif
     listCandidates(drive + "/ROMs", out, 64);
     listCandidates(drive + "/ROM", out, 64);
 #if !defined(_WIN32)
@@ -669,13 +677,9 @@ inline std::vector<std::string> scanFiles(const std::string& pluginFolder, size_
 
 inline bool makeDir(const std::string& p)
 {
-#if !defined(_WIN32)
     if (mkdir(p.c_str(), 0775) == 0) return true;
     if (DIR* d = opendir(p.c_str())) { closedir(d); return true; }
     return false;
-#else
-    (void)p; return false;
-#endif
 }
 
 } // namespace rv

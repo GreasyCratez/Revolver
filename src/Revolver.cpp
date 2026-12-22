@@ -526,9 +526,11 @@ private:
                 { std::lock_guard<std::mutex> lk(txt_); lib_ = nl; }
                 updateStatus(msg);
                 notifyHostParameterChanged(P_ROMSTAT);
+#if !defined(_WIN32)
                 const std::string pm = writePresets();
                 if (pm.rfind("Presets", 0) == 0) msg = pm;          // an error writing the preset files
                 else if (msg.size() + 10 <= 31) msg += " + presets";
+#endif
             }
         }
         updateStatus(msg);
@@ -572,12 +574,16 @@ private:
 
     bool presetsPresent() const
     {
+#if defined(_WIN32)
+        return true;                                                 // .xpl preset files are for the MPC only
+#else
         std::FILE* f = std::fopen((presetDir_ + "/.revolver-presets").c_str(), "rb");
         if (!f) return false;
         int n = 0, ver = 0;
         bool ok = std::fscanf(f, "%d %d", &n, &ver) == 2 && n == flatCount() && ver == makeInfo().version;
         std::fclose(f);
         return ok;
+#endif
     }
 
     std::string writePresets()

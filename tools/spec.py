@@ -353,7 +353,7 @@ PAGES = [
          groups=[("level", ["volume", "progvol", "voices"]),
                  ("keyboard", ["xpose", "bend", "slop"])]),
     dict(key="PROGRAM", tab="ROM", title="Waves and programs", dir="Row", lay="rom",
-         groups=[("file", ["romfile", "volume"])]),
+         groups=[("file", ["romfile", "volume"]), ("import", ["import"])]),
 ]
 
 PROGRAM_QLINKS = ["lpfreq", "lpres", "lpenv", "lpd", "vcaa", "vcad", "vcas", "vcar", "o3shape", "o4shape", "fm43",

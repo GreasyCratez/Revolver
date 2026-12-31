@@ -19,6 +19,7 @@
 using namespace rv;
 
 static int fails = 0;
+#undef near                      // windows.h defines it
 #define CHECK(c, ...) do { if (!(c)) { ++fails; std::printf("FAIL line %d: ", __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
 
 static const float SR = 48000.0f;

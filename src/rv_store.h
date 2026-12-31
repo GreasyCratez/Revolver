@@ -657,6 +657,8 @@ inline std::vector<std::string> scanFiles(const std::string& pluginFolder, size_
         closedir(d);
     }
 #endif
+    listCandidates(pluginFolder + "/Content/Banks", out, 64);
+    listCandidates(pluginFolder + "/Banks", out, 64);
     // keep likely files: zips and syx; .bin only at EPROM sizes (one of a 32 KB pair is enough to list)
     std::vector<std::string> keep;
     for (auto& p : out)

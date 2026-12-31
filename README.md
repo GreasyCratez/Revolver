@@ -30,6 +30,7 @@ Revolver is an instrument. Does not run on the MPC Sample.
 Revolver ships no ROM data. Without your files, the digital oscillators play Revolver's own waves.
 
 1. Copy your files onto the MPC drive: the drive root, its `ROMs` folder, or `ROM/` in the plugin folder.
+   - Or use `Content/Banks` in the plugin folder. Updating the plugin replaces that folder, so keep a copy of your files.
    - VS firmware EPROM images that you own (the `.zip`, or the two 32 KB `.bin` halves). They give waves 1-95.
    - Program dumps of the original instrument (`.syx`, or a `.zip` of them). They go to Bank 1-4.
 2. Open PROGRAM > ROM.
@@ -119,6 +120,7 @@ Skin fonts: Barlow Semi Condensed, Montserrat and Sedgwick Ave, all SIL Open Fon
 
 ## Changes
 
+- **0.6.4** (2026-12-31): the ROM page also lists files in `Content/Banks` in the plugin folder, and Import is on a Q-Link too, so it works without a touch screen. Tested on the MPC Key 61 (MPC OS 3.11.0.12).
 - **0.6.3** (2026-12-21): Sounds mode tile and Track Edit icon added. Sound, parameters and Q-Links unchanged. 0.6.3 only adds the tile and icon to 0.6.2, which was tested on the MPC Key 61.
 - **0.6.2** (2026-12-14): skin only: the Greasy.wtf mark on the panel and the BENT board. Sound, parameters and programs unchanged.
 - **0.6.1** (tested on the MPC Key 61): A hardware MIDI controller can set any parameter with NRPN messages: NRPN
